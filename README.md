@@ -85,7 +85,7 @@ pnpm lint:fix       # Fix linting issues
 pnpm format         # Format code
 pnpm typecheck      # Type check
 pnpm icons:update   # Update icon list from Google
-pnpm icons:compare  # Regenerate categories delta
+pnpm icons:compare  # Regenerate categories
 ```
 
 ## 🏗️ Architecture
