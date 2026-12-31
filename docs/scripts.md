@@ -315,7 +315,6 @@ pnpm build && pnpm build:ui
 
 ## Future Enhancements
 
-- [ ] Add CI job to check for new icons weekly
 - [ ] Add GitHub token support for higher rate limits
 - [ ] Add progress bars for long-running operations
 - [ ] Validate category boundaries automatically

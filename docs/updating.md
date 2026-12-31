@@ -23,14 +23,13 @@ Typically, only a small percentage of icons change in any given update (often <5
 This fetches the latest commit SHA and icon list from Google's repo:
 
 ```bash
-cd packages/figma
-tsx scripts/update-icon-list.ts
+pnpm icons:update
 ```
 
 **Output:**
 
-- `src/lib/all-icons-data.json` - Updated with new commit SHA and icon list
-- `icon-list-metadata.json` - Metadata including commit SHA
+- `src/lib/icons/all-icons-data.json` - Updated with new commit SHA and icon list
+- `src/lib/icons/icon-list-metadata.json` - Metadata including commit SHA
 - Console shows: added icons, deprecated icons, total count
 
 ### Step 2: Compare & Generate (AUTOMATED)
@@ -43,8 +42,10 @@ tsx scripts/update-icon-list.ts
 - Skips if no changes detected
 
 ```bash
-tsx scripts/compare-and-generate.ts
+pnpm icons:compare
 ```
+
+**Known problem:** the script looks for the previous commit SHA at a path from this plugin's old monorepo (`packages/figma/`), so it always reports a first run. It regenerates the categories but writes no `icon-changes*.json`. The plugin then checks every icon, which is slower but works.
 
 **What it does:**
 
@@ -152,58 +153,6 @@ Traditional approach would re-download everything because SHA-A ≠ SHA-C.
 - All icons with SHA mismatch: Re-downloads all variants
 - **Total time:** ~1-2 hours (smart skip still helps)
 
-## CI/CD Integration
-
-The cumulative tracking system enables fully automated plugin updates:
-
-```yaml
-# .github/workflows/update-icons.yml
-name: Update Material Icons
-
-on:
-  schedule:
-    - cron: '0 0 * * 0' # Weekly on Sunday
-  workflow_dispatch: # Manual trigger
-
-jobs:
-  update:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v3
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v3
-        with:
-          node-version: '18'
-
-      - name: Install dependencies
-        run: pnpm install
-
-      - name: Update icon list
-        run: cd packages/figma && tsx scripts/update-icon-list.ts
-
-      - name: Compare and generate
-        run: cd packages/figma && tsx scripts/compare-and-generate.ts
-
-      - name: Build plugin
-        run: cd packages/figma && pnpm build
-
-      - name: Commit changes
-        run: |
-          git config user.name "Bot"
-          git config user.email "bot@example.com"
-          git add .
-          git commit -m "chore: update material icons" || echo "No changes"
-          git push
-```
-
-**Benefits:**
-
-- ✅ Runs automatically every week
-- ✅ Only updates if Google pushed new commits
-- ✅ Cumulative tracking handles multiple updates
-- ✅ Users can skip plugin runs without losing optimization
-
 ## Quick Update (No Changes Detection)
 
 If you skip Step 2, the plugin will still work but will:
@@ -280,7 +229,7 @@ If you skip Step 2, the plugin will still work but will:
 
 ```bash
 # After completing update
-git add packages/figma/
+git add -A
 git commit -m "feat(figma): update icons to commit abc123
 
 - Added 5 new icons

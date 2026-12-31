@@ -13,7 +13,6 @@ A Figma plugin for generating and maintaining a complete Google Material Symbols
 - 📁 **Smart Organization**: Automatic category-based page structure (alphabetical sets)
 - 🔄 **Incremental Updates**: Intelligent content hash comparison preserves customizations
 - ⚡ **Performance Optimized**: Batch processing with rate limiting for GitHub API
-- 🤖 **Auto-Updates**: Weekly automated checks for new icons from Google
 - 🎯 **Commit-Based Versioning**: Pins to specific commit SHA for consistency
 
 ## 🚀 Quick Start
@@ -45,7 +44,7 @@ A Figma plugin for generating and maintaining a complete Google Material Symbols
 - [Installation Guide](docs/installation.md)
 - [Usage Guide](docs/usage.md)
 - [Development Setup](docs/development.md)
-- [Updating Icons](docs/UPDATING.md)
+- [Updating Icons](docs/updating.md)
 - [Architecture Overview](docs/architecture.md)
 - [Scripts Reference](docs/scripts.md)
 
@@ -86,7 +85,7 @@ pnpm lint:fix       # Fix linting issues
 pnpm format         # Format code
 pnpm typecheck      # Type check
 pnpm icons:update   # Update icon list from Google
-pnpm icons:compare  # Generate comparison delta
+pnpm icons:compare  # Regenerate categories
 ```
 
 ## 🏗️ Architecture
@@ -113,23 +112,17 @@ google-symbols-figma-plugin/
 
 ## 🔄 Icon Updates
 
-The plugin automatically tracks changes from [Google's Material Design Icons repository](https://github.com/google/material-design-icons).
+The icon data comes from [Google's Material Design Icons repository](https://github.com/google/material-design-icons).
 
-**Manual Update:**
+To update it:
 
 ```bash
 pnpm icons:update    # Fetch latest icon list
-pnpm icons:compare   # Generate comparison
+pnpm icons:compare   # Regenerate categories
 pnpm build           # Rebuild plugin
 ```
 
-**Automated:**
-
-- GitHub Actions checks for updates weekly
-- Creates PR automatically when updates found
-- Includes delta of changes
-
-See [Updating Icons Documentation](docs/UPDATING.md) for details.
+See [Updating Icons Documentation](docs/updating.md) for details.
 
 ## 🤝 Contributing
 
