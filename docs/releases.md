@@ -24,7 +24,7 @@ Icon updates are manual too: nothing checks Google's repository on a schedule.
 ```bash
 git checkout -b icon-update
 pnpm icons:update    # Fetch the latest icon list from Google
-pnpm icons:compare   # Generate the delta and categories
+pnpm icons:compare   # Regenerate the categories
 pnpm typecheck && pnpm test:run && pnpm build
 ```
 

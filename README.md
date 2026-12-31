@@ -44,7 +44,7 @@ A Figma plugin for generating and maintaining a complete Google Material Symbols
 - [Installation Guide](docs/installation.md)
 - [Usage Guide](docs/usage.md)
 - [Development Setup](docs/development.md)
-- [Updating Icons](docs/UPDATING.md)
+- [Updating Icons](docs/updating.md)
 - [Architecture Overview](docs/architecture.md)
 - [Scripts Reference](docs/scripts.md)
 
@@ -85,7 +85,7 @@ pnpm lint:fix       # Fix linting issues
 pnpm format         # Format code
 pnpm typecheck      # Type check
 pnpm icons:update   # Update icon list from Google
-pnpm icons:compare  # Generate comparison delta
+pnpm icons:compare  # Regenerate categories delta
 ```
 
 ## 🏗️ Architecture
@@ -118,11 +118,11 @@ To update it:
 
 ```bash
 pnpm icons:update    # Fetch latest icon list
-pnpm icons:compare   # Generate comparison
+pnpm icons:compare   # Regenerate categories
 pnpm build           # Rebuild plugin
 ```
 
-See [Updating Icons Documentation](docs/UPDATING.md) for details.
+See [Updating Icons Documentation](docs/updating.md) for details.
 
 ## 🤝 Contributing
 

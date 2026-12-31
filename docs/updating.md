@@ -23,14 +23,13 @@ Typically, only a small percentage of icons change in any given update (often <5
 This fetches the latest commit SHA and icon list from Google's repo:
 
 ```bash
-cd packages/figma
-tsx scripts/update-icon-list.ts
+pnpm icons:update
 ```
 
 **Output:**
 
-- `src/lib/all-icons-data.json` - Updated with new commit SHA and icon list
-- `icon-list-metadata.json` - Metadata including commit SHA
+- `src/lib/icons/all-icons-data.json` - Updated with new commit SHA and icon list
+- `src/lib/icons/icon-list-metadata.json` - Metadata including commit SHA
 - Console shows: added icons, deprecated icons, total count
 
 ### Step 2: Compare & Generate (AUTOMATED)
@@ -43,8 +42,10 @@ tsx scripts/update-icon-list.ts
 - Skips if no changes detected
 
 ```bash
-tsx scripts/compare-and-generate.ts
+pnpm icons:compare
 ```
+
+**Known problem:** the script looks for the previous commit SHA at a path from this plugin's old monorepo (`packages/figma/`), so it always reports a first run. It regenerates the categories but writes no `icon-changes*.json`. The plugin then checks every icon, which is slower but works.
 
 **What it does:**
 
@@ -228,7 +229,7 @@ If you skip Step 2, the plugin will still work but will:
 
 ```bash
 # After completing update
-git add packages/figma/
+git add -A
 git commit -m "feat(figma): update icons to commit abc123
 
 - Added 5 new icons
