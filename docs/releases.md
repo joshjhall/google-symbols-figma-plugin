@@ -1,13 +1,13 @@
 # Release Process
 
-This document describes the complete release workflow for the Google Material Symbols Figma Plugin, including automated icon updates and manual release creation with .fig files.
+This document describes the complete release workflow for the Google Material Symbols Figma Plugin, including icon updates and release creation with .fig files.
 
 ## Overview
 
 The release process is split into two phases:
 
-1. **Automated (CI/CD)**: Detect icon updates from Google, run tests, create PR
-2. **Manual (You)**: Review changes, generate .fig files, create release
+1. **Icon update**: Fetch the latest icons from Google, run tests, open a PR
+2. **Release**: Generate .fig files, create the release
 
 ## Important: Manual Releases Required
 
@@ -17,122 +17,18 @@ The release process is split into two phases:
 - .fig files must be generated locally in Figma Desktop
 - Manual process ensures .fig files match the icon data
 
-**What's automated:** Icon update detection and PR creation
-**What's manual:** .fig generation and GitHub Release creation with `scripts/release.sh`
+Icon updates are manual too: nothing checks Google's repository on a schedule.
 
-## Phase 1: Automated Icon Updates (CI/CD)
+## Phase 1: Icon Update
 
-### Workflow
-
-```yaml
-# Suggested GitHub Actions workflow (.github/workflows/icon-update.yml)
-name: Check for Icon Updates
-
-on:
-  schedule:
-    - cron: '0 0 * * *' # Daily at midnight
-  workflow_dispatch: # Manual trigger
-
-jobs:
-  check-updates:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v2
-        with:
-          version: 10
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'pnpm'
-
-      - name: Install dependencies
-        run: pnpm install
-
-      - name: Check for updates
-        id: update
-        run: |
-          # Fetch latest icon list from Google
-          pnpm icons:update --ref=master
-
-          # Check if anything changed
-          if git diff --quiet src/lib/icons/; then
-            echo "changed=false" >> $GITHUB_OUTPUT
-          else
-            echo "changed=true" >> $GITHUB_OUTPUT
-            # Get new commit SHA
-            NEW_SHA=$(jq -r '.commitSha' src/lib/icons/icon-list-metadata.json)
-            echo "sha=$NEW_SHA" >> $GITHUB_OUTPUT
-          fi
-
-      - name: Generate delta
-        if: steps.update.outputs.changed == 'true'
-        run: pnpm icons:compare
-
-      - name: Run tests
-        if: steps.update.outputs.changed == 'true'
-        id: test
-        run: |
-          pnpm test:run && echo "passed=true" >> $GITHUB_OUTPUT || echo "passed=false" >> $GITHUB_OUTPUT
-
-      - name: Create PR (if tests pass)
-        if: steps.update.outputs.changed == 'true' && steps.test.outputs.passed == 'true'
-        uses: peter-evans/create-pull-request@v5
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          commit-message: 'chore: update icons to ${{ steps.update.outputs.sha }}'
-          title: 'Update Material Icons to ${{ steps.update.outputs.sha }}'
-          body: |
-            ## Icon Update Available
-
-            New icons detected from Google Material Design Icons repository.
-
-            **Commit:** [`${{ steps.update.outputs.sha }}`](https://github.com/google/material-design-icons/commit/${{ steps.update.outputs.sha }})
-
-            ### Changes
-            See `icon-changes.json` for detailed changes.
-
-            ### Next Steps
-            1. Review this PR
-            2. Merge if acceptable
-            3. Generate .fig files in Figma
-            4. Run `./scripts/release.sh` to create release
-          branch: icon-update-${{ steps.update.outputs.sha }}
-          delete-branch: true
-
-      - name: Notify (Pushover)
-        if: steps.update.outputs.changed == 'true'
-        run: |
-          STATUS="${{ steps.test.outputs.passed }}"
-          SHA="${{ steps.update.outputs.sha }}"
-
-          if [ "$STATUS" == "true" ]; then
-            MESSAGE="✅ Icon update PR created for commit ${SHA:0:7}"
-            PRIORITY=0
-          else
-            MESSAGE="❌ Icon update failed tests for commit ${SHA:0:7}"
-            PRIORITY=1
-          fi
-
-          curl -s \
-            --form-string "token=${{ secrets.PUSHOVER_TOKEN }}" \
-            --form-string "user=${{ secrets.PUSHOVER_USER }}" \
-            --form-string "message=$MESSAGE" \
-            --form-string "priority=$PRIORITY" \
-            --form-string "url=https://github.com/${{ github.repository }}/pulls" \
-            https://api.pushover.net/1/messages.json
+```bash
+git checkout -b icon-update
+pnpm icons:update    # Fetch the latest icon list from Google
+pnpm icons:compare   # Generate the delta and categories
+pnpm typecheck && pnpm test:run && pnpm build
 ```
 
-### Required Secrets
-
-Add these to your repository secrets:
-
-- `PUSHOVER_TOKEN` - Your Pushover application token
-- `PUSHOVER_USER` - Your Pushover user key
+Commit the changes and open a PR. See [Updating Material Icons](updating.md) for what each step does.
 
 ## Phase 2: Manual Release Creation
 
@@ -238,7 +134,7 @@ mv release/*.fig ~/.figma-releases/vX.X.X/
 
 **Suggested cadence:**
 
-- **Automatic icon updates**: Check daily via CI/CD
+- **Icon updates**: Run the update by hand when you want Google's latest icons
 - **Plugin releases**:
   - Immediately for critical bugs (patch)
   - Monthly for accumulated icon updates (minor)
